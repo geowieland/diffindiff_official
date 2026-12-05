@@ -15,6 +15,14 @@ setup(
         "diffindiff.*",
     ]),
     package_dir={"": "src"},
+    package_data={
+        'diffindiff': [
+            'tests/data/**/*',
+            'tests/data/*',
+            'examples/data/**/*',
+            'examples/data/*',
+        ],
+    },
     include_package_data=False,
 
     long_description=read_README(),
