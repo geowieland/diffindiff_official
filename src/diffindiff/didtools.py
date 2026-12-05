@@ -4,8 +4,8 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.2.10
-# Last update: 2026-11-14 11:18
+# Version:     2.2.11
+# Last update: 2026-12-02 20:33
 # Copyright (c) 2025-2026 Thomas Wieland
 #-----------------------------------------------------------------------
 
@@ -109,6 +109,7 @@ def check_columns(
 def is_numeric(
     df: pd.DataFrame, 
     columns: list,
+    as_float: bool = False,
     verbose: bool = config.VERBOSE
     ):
 
@@ -152,7 +153,10 @@ def is_numeric(
         for col in columns:
         
             try:
-                df[col] = df[col].astype(float)
+                if as_float:
+                    df[col] = df[col].astype(float)
+                else:
+                    df[col] = df[col].astype(int)
             except Exception:
                 non_numeric_columns.append(col)
                     
@@ -160,7 +164,9 @@ def is_numeric(
             print("OK")
         
         if non_numeric_columns:
-            raise KeyError(f"Data contain non-numeric column(s): {', '.join(non_numeric_columns)}")
+            raise KeyError(f"Data frame contains non-numeric column(s): {', '.join(non_numeric_columns)}")
+
+    return df
 
 def panel_index(
     data: pd.DataFrame,

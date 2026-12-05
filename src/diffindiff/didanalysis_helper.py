@@ -4,8 +4,8 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     1.2.7
-# Last update: 2026-11-14 09:52
+# Version:     1.2.8
+# Last update: 2026-12-05 09:16
 # Copyright (c) 2025-2026 Thomas Wieland
 #-----------------------------------------------------------------------
 
@@ -271,7 +271,7 @@ def demean_variables(
             verbose = verbose
             )
                 
-        tools.is_numeric(
+        data_demean = tools.is_numeric(
             df = data_demean,
             columns = cols_to_demean,
             verbose = verbose
@@ -1808,7 +1808,7 @@ def fit_metrics(
 
     model_predictions = pd.DataFrame(model_predictions)
     model_predictions = model_predictions.reset_index()
-    model_predictions.rename(columns = {config.PREDICTIONS_SUMMARY_FRAME_COLS_LIST[0]: f"{outcome_col}{config.DELIMITER}{config.EXPECTED_SUFFIX}"}, inplace = True)
+    model_predictions = model_predictions.rename(columns = {config.PREDICTIONS_SUMMARY_FRAME_COLS_LIST[0]: f"{outcome_col}{config.DELIMITER}{config.EXPECTED_SUFFIX}"})
 
     observed_expected = pd.concat (
         [
@@ -1906,3 +1906,29 @@ def remove_duplicates_from_dict(
             any_dict_unique[key] = value
 
     return any_dict_unique
+
+def retransform_effect(
+    effect: float,
+    perc_factor: int = 100,
+    round_effect: int = 2
+    ) -> float:
+
+    type_errors = []
+    try:
+        effect = float(effect)
+    except Exception as e:
+        type_errors.append(f"Input 'effect' value is not of type float: '{effect}'.")
+    try:
+        perc_factor = int(perc_factor)
+    except Exception as e:
+        type_errors.append(f"Input 'perc_factor' value is not of type integer: '{perc_factor}'.")
+    try:
+        round_effect = int(round_effect)
+    except Exception as e:
+        type_errors.append(f"Input 'round_effect' value is not of type integer: '{round_effect}'.")
+    if len(type_errors) > 0:
+        raise TypeError(f"Type errors in input parameters: {' '.join(type_errors)}")
+
+    effect_transformed = round((np.exp(effect)-1)*perc_factor, round_effect)
+
+    return effect_transformed

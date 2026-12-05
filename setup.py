@@ -7,19 +7,22 @@ def read_README():
     
 setup(
     name='diffindiff',
-    version='2.5.10',
+    version='2.5.11',
     description='diffindiff: Python library for convenient Difference-in-Differences analyses',
-    packages=find_packages(where="src"),
+    
+    packages=find_packages(where="src", include=[
+        "diffindiff",
+        "diffindiff.*",
+    ]),
     package_dir={"": "src"},
-    include_package_data=True,
+    include_package_data=False,
+
     long_description=read_README(),
     long_description_content_type='text/markdown',
     author='Thomas Wieland',
     author_email='geowieland@googlemail.com',
     license_files=["LICENSE"],
-    package_data={
-        'diffindiff': ['tests/data/*'],
-    },
+
     install_requires=[
         'pandas',
         'numpy',

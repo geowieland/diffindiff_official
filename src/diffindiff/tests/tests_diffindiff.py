@@ -4,8 +4,8 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.2.2
-# Last update: 2026-11-14 11:14
+# Version:     2.2.3
+# Last update: 2026-12-05 09:19
 # Copyright (c) 2025-2026 Thomas Wieland
 #-----------------------------------------------------------------------
 
@@ -13,6 +13,8 @@
 """
 Please note that this tests script is a collection of examples for the use of most functions of the diffindiff package. 
 Although the data is real (i.e., non-simulated), no results relevant to the real world can be derived from it.
+In an actual study, different data and different model specifications might be used. 
+The application here is for illustrative purposes only.
 """
 
 from pathlib import Path
@@ -23,6 +25,8 @@ from diffindiff.diddata import create_groups, create_treatment, merge_data, crea
 
 # Example 1: Effect of a curfew in German counties in the first
 # wave of the COVID-19 pandemic (DiD pre-post analysis)
+# Outcome variable: cumulative SARS-CoV-2 infections per 100,000 inhabitants
+
 
 curfew_DE = pd.read_csv(
     Path(__file__).parent / "data" / "curfew_DE.csv",
@@ -231,6 +235,8 @@ curfew_model_prepost_withcov.summary()
 
 # Example 2: DiD with a simultaneous intervention and multi-period panel
 # data: German counties during the first Corona wave
+# Outcome variable: cumulative SARS-CoV-2 infections per 100,000 inhabitants
+
 
 curfew_data=create_data(
     outcome_data=curfew_DE,
@@ -414,6 +420,8 @@ curfew_model_extended.plot(
 
 # Example 3: Nighttime curfew and other NPI in Hesse
 # (Staggered adoption)
+# Outcome variable: effective reproduction number R_t (7-day moving average) 
+# of SARS-CoV-2 infections in Hesse at the county level
 
 Corona_Hesse = pd.read_excel(
     Path(__file__).parent / "data" / "Corona_Hesse.xlsx",
@@ -547,6 +555,7 @@ Hesse_model6.summary()
 
 # Example 4: Mandatory face masks in Jena (Germany) during the first Corona wave
 # data: German counties during the first Corona wave
+# Outcome variable: cumulative SARS-CoV-2 infections per 100,000 inhabitants
 
 facemasks_data=create_data(
     outcome_data=curfew_DE,
@@ -614,3 +623,9 @@ facemasks_data_synth_analysis = facemasks_data_synth.analysis(
 
 facemasks_data_synth_analysis.summary()
 # Summary of model results
+
+facemasks_data_synth_analysis.plot_treatment_effects()
+# Plot without retransforming
+
+facemasks_data_synth_analysis.plot_treatment_effects(retransform=True)
+# Plot with retransforming (exponentiation)

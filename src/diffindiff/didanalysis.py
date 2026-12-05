@@ -4,8 +4,8 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.4.10
-# Last update: 2026-11-14 09:53
+# Version:     2.4.11
+# Last update: 2026-12-05 09:15
 # Copyright (c) 2024-2026 Thomas Wieland
 #-----------------------------------------------------------------------
 
@@ -440,15 +440,31 @@ class DiffModel:
         
         return model_fit_metrics_df   
 
-    def treatment_effects(self):
+    def treatment_effects(
+        self,
+        retransform: bool = False,
+        retransform_perc_factor: int = 100
+        ):
 
         """
-        Extract and format treatment effect estimates from model results.
+        Extract treatment effect estimates from model results.
+
+        Parameters
+        ----------
+        retransform : bool, optional
+            If True, retransformation of treatment coefficients is applied for models with a log-transformed outcome.
+        retransform_perc_factor : int, optional
+            Percentage factor used to transform retransformed coefficients.
 
         Returns
         -------
         pandas.DataFrame
-            Estimates with confidence intervals and p-values formatted for display.
+            Treatment effect estimates with confidence intervals and p-values.
+
+        Raises
+        ------
+        TypeError
+            If a retransformation parameter or coefficient cannot be converted to a numeric value.
 
         Examples
         --------
@@ -469,6 +485,10 @@ class DiffModel:
         """
 
         model_results = self.data[0]
+        model_config = self.data[1]
+
+        if retransform and not model_config["log_outcome"]:
+            print("NOTE: Retransformation of treatment coefficients is only applicable for models with log-transformed outcomes. No retransformation will be applied.")
       
         treatment_effects_df = pd.DataFrame()
         
@@ -499,19 +519,47 @@ class DiffModel:
                         summary_text_effect = summary_description.format(
                             description=description,
                             coef=value.get("Coefficient","")
-                        )                        
+                        )
 
-                        effect_estimates_rows.append(
-                            {
-                                "": summary_text_effect,
-                                config.OLS_MODEL_RESULTS["coef"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef"]["model_results_key"]], config.ROUND_STATISTIC),
-                                config.OLS_MODEL_RESULTS["coef_standard_errors"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_standard_errors"]["model_results_key"]], config.ROUND_STATISTIC),
-                                config.OLS_MODEL_RESULTS["coef_teststatistic"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_teststatistic"]["model_results_key"]], config.ROUND_STATISTIC),
-                                config.OLS_MODEL_RESULTS["coef_p"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_p"]["model_results_key"]], config.ROUND_STATISTIC),
-                                config.OLS_MODEL_RESULTS["coef_confint_lower"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_confint_lower"]["model_results_key"]], config.ROUND_STATISTIC),
-                                config.OLS_MODEL_RESULTS["coef_confint_upper"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_confint_upper"]["model_results_key"]], config.ROUND_STATISTIC)
-                                }
-                            )
+                        if retransform and model_config["log_outcome"]:
+
+                            effect_estimates_rows.append(
+                                {
+                                    "": summary_text_effect,
+                                    config.OLS_MODEL_RESULTS["coef"]["summary_description"]: helper.retransform_effect(
+                                        effect = value[config.OLS_MODEL_RESULTS["coef"]["model_results_key"]], 
+                                        round_effect = config.ROUND_STATISTIC,
+                                        perc_factor = retransform_perc_factor
+                                        ),
+                                    config.OLS_MODEL_RESULTS["coef_standard_errors"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_standard_errors"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_teststatistic"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_teststatistic"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_p"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_p"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_confint_lower"]["summary_description"]: helper.retransform_effect(
+                                        effect = value[config.OLS_MODEL_RESULTS["coef_confint_lower"]["model_results_key"]], 
+                                        round_effect = config.ROUND_STATISTIC,
+                                        perc_factor = retransform_perc_factor
+                                        ),
+                                    config.OLS_MODEL_RESULTS["coef_confint_upper"]["summary_description"]: helper.retransform_effect(
+                                        effect = value[config.OLS_MODEL_RESULTS["coef_confint_upper"]["model_results_key"]], 
+                                        round_effect = config.ROUND_STATISTIC,
+                                        perc_factor = retransform_perc_factor
+                                        )
+                                    }
+                                )
+
+                        else:
+
+                            effect_estimates_rows.append(
+                                {
+                                    "": summary_text_effect,
+                                    config.OLS_MODEL_RESULTS["coef"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_standard_errors"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_standard_errors"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_teststatistic"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_teststatistic"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_p"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_p"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_confint_lower"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_confint_lower"]["model_results_key"]], config.ROUND_STATISTIC),
+                                    config.OLS_MODEL_RESULTS["coef_confint_upper"]["summary_description"]: round(value[config.OLS_MODEL_RESULTS["coef_confint_upper"]["model_results_key"]], config.ROUND_STATISTIC)
+                                    }
+                                )
 
                 effect_estimates_rows_df = pd.DataFrame(effect_estimates_rows)
                 treatment_effects_df = pd.concat(
@@ -838,7 +886,9 @@ class DiffModel:
         show_central_tendency: bool = False,
         central_tendency: str = "mean",
         save_fig: str = None,
-        save_fig_kwargs: dict = {}
+        save_fig_kwargs: dict = {},
+        retransform: bool = False,
+        retransform_perc_factor: int = 100
         ):
            
         """
@@ -847,46 +897,55 @@ class DiffModel:
         Parameters
         ----------
         colors : list, optional
-            Color palette for points/bars. Default is ['blue', 'grey'].
+            Color palette for points and confidence interval bars.
         colors_by_signficance : list, optional
-            Colors used to indicate significance thresholds. Default is ['red','coral','dimgray','silver','green','palegreen'].
+            Colors used to indicate significance and sign combinations.
         point_type : str, optional
-            Marker type for point estimates. Default is 's'.
+            Marker type for point estimates.
         point_size : int, optional
-            Marker size for point estimates. Default is 8.
+            Marker size for point estimates.
         line_width : int, optional
-            Line width for error bars. Default is 6.
+            Line width for confidence interval bars.
         line_cap_size : int, optional
-            Cap size for error bars. Default is 5.
+            Cap size for confidence interval bars.
         x_label : str, optional
-            Label for the x-axis. Default is 'Estimates with confidence intervals'.
+            Label for the x-axis.
         y_label : str, optional
-            Label for the y-axis. Default is 'Coefficient'.
+            Label for the y-axis.
         plot_title : str, optional
-            Plot title. Default is 'DiD effects'.
+            Plot title.
         plot_grid : bool, optional
-            Show grid on plot. Default is True.
+            If True, show the plot grid.
         sort_by_coef : bool, optional
-            Sort effects by coefficient. Default is False.
+            If True, sort effects by coefficient.
         sort_ascending : bool, optional
-            Sort order when sorting by coefficient. Default is True.
+            If True, sort coefficients in ascending order.
         plot_size : list, optional
-            Figure size as [width, height]. Default is [7, 6].
+            Figure size as [width, height].
         scale_plot : bool, optional
-            Scale x-axis to fit estimates and intervals. Default is True.
+            If True, scale the x-axis to fit estimates and confidence intervals.
         show_central_tendency : bool, optional
-            Show mean/median line for estimates. Default is False.
+            If True, show a mean or median line for the estimates.
         central_tendency : str, optional
-            'mean' or 'median' for central tendency if shown. Default is 'mean'.
+            Central tendency to show. Use "mean" or "median".
         save_fig : str, optional
-            If not none, filename of plot to be saved.
+            Filename for saving the plot. If None, the plot is not saved.
         save_fig_kwargs : dict, optional
-            Optional arguments for plt.savefig() if save_fig is not None.
+            Keyword arguments passed to matplotlib.pyplot.savefig.
+        retransform : bool, optional
+            If True, retransformation of treatment coefficients is applied for models with a log-transformed outcome.
+        retransform_perc_factor : int, optional
+            Percentage factor used to transform retransformed coefficients.
 
         Returns
         -------
         DiffModel
             Returns self to allow method chaining.
+
+        Raises
+        ------
+        TypeError
+            If a retransformation parameter or coefficient cannot be converted to a numeric value.
 
         Examples
         --------
@@ -909,7 +968,10 @@ class DiffModel:
 
         confint_alpha = model_config["confint_alpha"]    
         
-        treatment_effects = self.treatment_effects()
+        treatment_effects = self.treatment_effects(
+            retransform=retransform,
+            retransform_perc_factor=retransform_perc_factor
+        )
 
         try:
 
@@ -1686,7 +1748,8 @@ class DiffModel:
         plot_size : list, optional
             If not auto, figure size [width, height]. Default is [12,6].
         pre_post_ticks : list, optional
-            Tick labels for pre/post barplot. Default is ['Pre','Post'].
+            Tick labels for pre/post plots. If an after-treatment period is
+            included, a third label ('Follow-up') is added when needed.
         pre_post_barplot : bool, optional
             Plot pre-post as barplot. Default is False.
         pre_post_bar_width : float, optional
@@ -1781,7 +1844,7 @@ class DiffModel:
         model_predictions = self.data[3]
         model_predictions = pd.DataFrame(model_predictions)
         model_predictions = model_predictions.reset_index()
-        model_predictions.rename(columns = {config.PREDICTIONS_SUMMARY_FRAME_COLS_LIST[0]: outcome_col_predicted}, inplace = True)
+        model_predictions = model_predictions.rename(columns = {config.PREDICTIONS_SUMMARY_FRAME_COLS_LIST[0]: outcome_col_predicted})
 
         model_data = pd.concat([model_data, model_predictions], axis = 1)
                 
@@ -1924,6 +1987,11 @@ class DiffModel:
         if not model_config["pre_post"]:
             pre_post_barplot = False
 
+        if model_config["pre_post"] and not pre_post_barplot:
+            plot_x = np.arange(len(model_data_TG_CG))
+        else:
+            plot_x = model_data_TG_CG["t"]
+
         if pre_post_barplot:
 
             x_pos_t1_TG = 0
@@ -1985,14 +2053,14 @@ class DiffModel:
             if plot_observed:
                 
                 plt.plot(
-                    model_data_TG_CG["t"], 
+                    plot_x,
                     model_data_TG_CG[outcome_col_observed_TG], 
                     label = lines_labels[0], 
                     color=lines_col[0], 
                     linestyle=lines_style[0]
                     )
                 plt.plot(
-                    model_data_TG_CG["t"], 
+                    plot_x,
                     model_data_TG_CG[outcome_col_observed_CG], 
                     label = lines_labels[1], 
                     color=lines_col[1], 
@@ -2000,14 +2068,14 @@ class DiffModel:
                     )
             
             plt.plot(
-                model_data_TG_CG["t"], 
+                plot_x,
                 model_data_TG_CG[outcome_col_expected_TG],
                 label=lines_labels[2],
                 color=lines_col[2], 
                 linestyle=lines_style[2]
                 )
             plt.plot(
-                model_data_TG_CG["t"], 
+                plot_x,
                 model_data_TG_CG[outcome_col_expected_CG], 
                 label=lines_labels[3], 
                 color=lines_col[3], 
@@ -2019,7 +2087,7 @@ class DiffModel:
                 if "TG" in plot_intervals_groups:
                 
                     plt.fill_between(
-                        model_data_TG_CG["t"],
+                        plot_x,
                         model_data_TG_CG[outcome_col_expected_CI_lower_TG],
                         model_data_TG_CG[outcome_col_expected_CI_upper_TG],
                         label=lines_labels[4],
@@ -2030,7 +2098,7 @@ class DiffModel:
                 if "CG" in plot_intervals_groups:
                 
                     plt.fill_between(
-                        model_data_TG_CG["t"],
+                        plot_x,
                         model_data_TG_CG[outcome_col_expected_CI_lower_CG],
                         model_data_TG_CG[outcome_col_expected_CI_upper_CG],
                         label=lines_labels[5],
@@ -2043,7 +2111,7 @@ class DiffModel:
                 if "TG" in plot_intervals_groups:
                 
                     plt.fill_between(
-                        model_data_TG_CG["t"],
+                        plot_x,
                         model_data_TG_CG[outcome_col_expected_PI_lower_TG],
                         model_data_TG_CG[outcome_col_expected_PI_upper_TG],
                         label=lines_labels[4],
@@ -2054,7 +2122,7 @@ class DiffModel:
                 if "CG" in plot_intervals_groups:
                 
                     plt.fill_between(
-                        model_data_TG_CG["t"],
+                        plot_x,
                         model_data_TG_CG[outcome_col_expected_PI_lower_CG],
                         model_data_TG_CG[outcome_col_expected_PI_upper_CG],
                         label=lines_labels[5],
@@ -2065,30 +2133,31 @@ class DiffModel:
             plt.xlabel(x_label)
             plt.ylabel(y_label)
             plt.title(plot_title)
-            ax.xaxis.set_major_formatter(DateFormatter(date_format))
+            if not model_config["pre_post"]:
+                ax.xaxis.set_major_formatter(DateFormatter(date_format))
 
         if model_config["pre_post"]:
 
-            ticks_line = model_data_TG_CG["t"].unique()
+            pre_post_tick_labels = list(pre_post_ticks)
             ticks_bars = [0.25, 1.75]
 
             if len(model_data_TG_CG) == 3:
                 
-                if len(pre_post_ticks) < 3:
-                    pre_post_ticks.append("Follow-up")
+                if len(pre_post_tick_labels) < 3:
+                    pre_post_tick_labels.append("Follow-up")
 
                 ticks_bars.append(3.25)
 
             if not pre_post_barplot:
                 
                 plt.xticks(
-                    ticks_line, 
-                    labels = pre_post_ticks
+                    plot_x,
+                    labels = pre_post_tick_labels
                     )  
             else:
                 plt.xticks(
                     ticks_bars, 
-                    labels = pre_post_ticks
+                    labels = pre_post_tick_labels
                     )
                 
         else:
@@ -2481,7 +2550,7 @@ def did_analysis(
     ...     interactions={
     ...         0: {
     ...            "name": "curfew_and_mobility",
-    ...            "treatments": ["Nighttime_curfew", "Nighttime_curfew"]
+    ...            "treatments": ["Nighttime_curfew", "Mobility_restrictions"]
     ...           }        
     ...     },
     ...     outcome_col="R7_rm"
@@ -2531,7 +2600,7 @@ def did_analysis(
         verbose = verbose
         )
     
-    tools.is_numeric(
+    data = tools.is_numeric(
         df = data,
         columns = treatment_col,
         verbose = verbose
@@ -2716,9 +2785,16 @@ def did_analysis(
             df = data,
             columns = TG_col,
             verbose = verbose
+            )
+
+        data = tools.is_numeric(
+            df = data,
+            columns = TG_col,
+            verbose = verbose
             )        
         
-        cols_relevant = cols_relevant + TG_col        
+        cols_relevant = cols_relevant + TG_col
+
     else:
 
         FE_unit = True
@@ -2734,8 +2810,15 @@ def did_analysis(
             columns = TT_col,
             verbose = verbose
             )
+
+        data = tools.is_numeric(
+            df = data,
+            columns = TT_col,
+            verbose = verbose
+            ) 
           
         cols_relevant = cols_relevant + TT_col
+
     else:        
         FE_time = True
 
@@ -2744,6 +2827,18 @@ def did_analysis(
         tools.check_columns(
             df = data,
             columns = covariates,
+            verbose = verbose
+            )
+
+        covariates_check = covariates.copy()
+        if group_by is not None:
+            if group_by in covariates:
+                covariates_check.remove(group_by)
+
+        data = tools.is_numeric(
+            df = data,
+            columns = covariates_check,
+            as_float = True,
             verbose = verbose
             )
           
@@ -3293,6 +3388,12 @@ def ddd_analysis(
             ],
         verbose = verbose
         )
+
+    data = tools.is_numeric(
+        df = data,
+        columns = [TG_col, TT_col, BG_col],
+        verbose = verbose
+        )
     
     TG_x_BG_col = f"{TG_col}{config.DELIMITER_INTERACT}{BG_col}"
     TG_x_TT_col = f"{TG_col}{config.DELIMITER_INTERACT}{TT_col}"
@@ -3322,6 +3423,13 @@ def ddd_analysis(
         tools.check_columns(
             df = data,
             columns = covariates,
+            verbose = verbose
+            )
+
+        data = tools.is_numeric(
+            df = data,
+            columns = covariates,
+            as_float = True,
             verbose = verbose
             )
           

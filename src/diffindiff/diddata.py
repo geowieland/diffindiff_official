@@ -4,8 +4,8 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.3.6
-# Last update: 2026-11-14 11:13
+# Version:     2.3.7
+# Last update: 2026-12-04 09:27
 # Copyright (c) 2024-2026 Thomas Wieland
 #-----------------------------------------------------------------------
 
@@ -18,6 +18,7 @@ import diffindiff.didanalysis as didanalysis
 import diffindiff.didtools as tools
 import diffindiff.config as config
 import diffindiff.didanalysis_helper as helper
+
 
 class DiffGroups:
 
@@ -206,7 +207,7 @@ class DiffGroups:
         
         if groups_config["DDD"]:
             
-            print("DiffGroups object already includes a benefit group. No segmentation added.")
+            print("WARNING: DiffGroups object already includes a benefit group. No segmentation added.")
             
             groups = self
             
@@ -1074,6 +1075,7 @@ class DiffData:
         -------
         pandas.DataFrame
             Weighting by control unit.
+            If no synthetic control unit is included, returns None.
         
         Examples
         --------
@@ -1083,7 +1085,8 @@ class DiffData:
         if len(self.data[8]) > 0:
             return self.data[8]["weights"]
         else:
-            print("The DiffData object does not include a synthetic control unit.")
+            print("WARNING: The DiffData object does not include a synthetic control unit.")
+            return None
             
     def get_synthetic_control_fitmetrics(self):
 
@@ -1094,6 +1097,7 @@ class DiffData:
         -------
         list
             Fit metrics (dict) and data points with residuals (pandas.DataFrame).
+            If no synthetic control unit is included, returns None.
         
         Examples
         --------
@@ -1103,7 +1107,8 @@ class DiffData:
         if len(self.data[8]) > 0:
             return self.data[8]["fit_metrics"]
         else:
-            print("The DiffData object does not include a synthetic control unit.")
+            print("WARNING: The DiffData object does not include a synthetic control unit.")
+            return None
 
     def add_covariates(
         self, 

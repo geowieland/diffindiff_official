@@ -2,7 +2,11 @@
 
 ![Version](https://img.shields.io/pypi/v/diffindiff) ![Downloads](https://static.pepy.tech/badge/diffindiff)
 
-This Python library is designed for performing Difference-in-Differences (DiD) analyses in a convenient way. The package is intended to be used in econometric analyses of natural experiments by researchers in economics, marketing, economic geography, and health sciences. It is designed to cover the entire workflow of a DiD analysis, while not requiring extensive programming skills. The package allows users to construct datasets, define treatment and control groups, and set treatment periods. DiD model analyses may be conducted with both datasets created by built-in functions and ready-to-use external datasets. Both simultaneous and staggered adoption are supported. The library allows for various extensions, such as two-way fixed effects models, group- or individual-specific effects, post-treatment periods, and triple-difference estimations. Additionally, it includes functions for visualizing results, such as plotting DiD coefficients with confidence intervals and illustrating the temporal evolution of staggered treatments. Furthermore, several functions for rigorous treatment configuration and data diagnostics are incorporated.
+This Python library is designed for performing Difference-in-Differences (DiD) analyses in a convenient way. The package is intended to be used in econometric analyses of natural experiments by researchers in economics, marketing, economic geography, and health sciences. It is designed to cover the entire workflow of a DiD analysis, while not requiring extensive programming skills. 
+
+The package allows users to construct datasets, define treatment and control groups, and set treatment periods. DiD model analyses may be conducted with both datasets created by built-in functions and ready-to-use external datasets. Both simultaneous and staggered adoption are supported. The library allows for various extensions, such as two-way fixed effects models, group- or individual-specific effects, post-treatment periods, and triple-difference estimations. 
+
+Additionally, it includes functions for visualizing results, such as plotting DiD coefficients with confidence intervals and illustrating the temporal evolution of staggered treatments. Furthermore, several functions for rigorous treatment configuration and data diagnostics are incorporated.
 
 
 ## Author
@@ -23,7 +27,7 @@ A case study that utilizes the diffindiff library (preprint) is available on [ar
 
 If you use this software, please cite:
 
-Wieland, T. (2026). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.10) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
+Wieland, T. (2026). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.11) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
 
 
 ## Installation
@@ -145,7 +149,7 @@ curfew_model_withgroups.plot_group_treatment_effects(
 # Plot of group-specific treatment effects
 ```
 
-See the /tests directory for usage examples of most of the included functions.
+See the /examples directory for usage examples of most of the included functions.
 
 
 ## Literature
@@ -171,13 +175,18 @@ See the /tests directory for usage examples of most of the included functions.
 
 ## AI Usage Statement
 
-This software was developed without the use of AI-generated code. The GitHub Copilot Chat in Microsoft Visual Studio Code using the GPT-5 mini model (by OpenAI) was used solely to assist in drafting and refining docstrings for documentation. The corresponding guidelines and constraints defined by the author are documented in `AGENTS-docstrings.md` in the [public GitHub repository](https://github.com/geowieland/diffindiff_official).
+This software was developed without the use of AI-generated code. The `GitHub Copilot Chat` in `Microsoft Visual Studio Code` using the `GPT-5 mini` model (by OpenAI) was used solely to assist in drafting and refining docstrings for documentation. The corresponding guidelines and constraints defined by the author are documented in `AGENTS-docstrings.md` in the [public GitHub repository](https://github.com/geowieland/diffindiff_official).
 
 
-## What's new (v2.5.10)
+## What's new (v2.5.11)
 
+- Extensions
+  - `didanalysis.DiffModel.treatment_effects()` and `didanalysis.DiffModel.plot_treatment_effects()`: Option for retransforming treatment coefficients when `log_outcome` = `True`
 - Bugfixes
-  - Fixed some problems in `didtools.fit_metrics()` which relate to edge cases (e.g., no valid observations)
+  - In `didanalysis.did_analysis()` and `didanalysis.ddd_analysis()`, columns which are expected to be numeric (`int` or `float`) are now strictly tested and converted to the corresponding data type
+  - `didanalysis.DiffModel.plot_treatment_effects()` with `pre_post_barplot` = `True` now plots results with after-treatment period correctly
+  - Adjustment of `didanalysis` and `didanalysis_helper` functions to ensure compatibility with future versions of `pandas` (due to the deprecation of the `inplace` keyword, e.g., in `rename`)
+  - Correct handling in the case of missing synthetic control unit in `diddata.DiffData.get_synthetic_control_weightings()` and `diddata.DiffData.get_synthetic_control_fitmetrics()` (Warning and returning `None`)
 - Other
-  - Included deprecation warning for `didtools.model_wrapper()`
-  - Updates and corrections of docstring documentations
+  - Added `examples` folder with commented `Python` scripts for both PyPi and GitHub distributions
+  - Extended automatic tests
