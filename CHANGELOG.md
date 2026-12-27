@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Added CHANGELOG
 
 
 ## [v2.5.11] - 2026-12-05
@@ -49,10 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `verbose` option in any function which prints NOTEs, with all NOTEs being disabled when `verbose` = `False`
 
 ### Fixed
-- `didtools`.`is_balanced()` now conducts a truly comprehensive check whether the input panel data is balanced
+- `didtools.is_balanced()` now conducts a truly comprehensive check whether the input panel data is balanced
 - Fixed bug in `didtools.is_numeric()` with respect to unintentional modification of the dataset
-- `diddata`.`create_counterfactual()` now catches error if no model was trained by `didtools`.`model_wrapper()`
-- `didanalysis`.`DiffModel`.`plot_treatment_effects()` now treats expections correctly
+- `diddata.create_counterfactual()` now catches error if no model was trained by `didtools.model_wrapper()`
+- `didanalysis.DiffModel.plot_treatment_effects()` now treats expections correctly
 
 
 ## [v2.5.7] - 2026-10-10
@@ -66,23 +67,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [v2.5.6] - 2026-10-03
 
 ### Fixed
-- `didtools`.`is_parallel()`: Checking whether there is a pre-treatment period and skipping test if not (additional NOTE) 
+- `didtools.is_parallel()`: Checking whether there is a pre-treatment period and skipping test if not (additional NOTE) 
 - Optional installation of `XGBoost` and `LightGBM` (more stable if problems with the installation of these packages occur)
 
 
 ## [v2.5.5] - 2026-09-11
 
 ### Fixed
-- `didanalysis`.`did_analysis()`: Correct usage of param `log_outcome` in any case and check whether value of `log_outcome_add` is appropriate
-- `didanalysis`.`DiffModel`.`plot()` and `didanalysis`.`DiffModel`.`plot_counterfactual()`: Correct detection of the date format via object metadata
+- `didanalysis.did_analysis()`: Correct usage of param `log_outcome` in any case and check whether value of `log_outcome_add` is appropriate
+- `didanalysis.DiffModel.plot()` and `didanalysis.DiffModel.plot_counterfactual()`: Correct detection of the date format via object metadata
 
 
 ## [v2.5.4] - 2026-08-04
 
 ### Fixed
-- Correction of the nonsensical skipping of the treatment group dummy in the case of two observation units in `didanalysis`.`did_analysis()`
-- Automatical drop of duplicates in results dictionaries in `didanalysis_helper`.`extract_model_results()`
-- Inefficient successive data insert in `diddata`.`DiffData`.`add_synthetic()` replaced by efficient concatenating
+- Correction of the nonsensical skipping of the treatment group dummy in the case of two observation units in `didanalysis.did_analysis()`
+- Automatical drop of duplicates in results dictionaries in `didanalysis_helper.extract_model_results()`
+- Inefficient successive data insert in `diddata.DiffData.add_synthetic()` replaced by efficient concatenating
 - Cleaned dependencies
 
 ### Documentation
@@ -101,10 +102,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [v2.5.2] - 2026-07-16
 
 ### Added
-- New functions `DiffData`.`get_synthetic_control_weightings()` and `DiffData`.`get_synthetic_control_fitmetrics()` for accessing control unit weightings and fit metrics of the synthetic control unit
+- New functions `DiffData.get_synthetic_control_weightings()` and `DiffData.get_synthetic_control_fitmetrics()` for accessing control unit weightings and fit metrics of the synthetic control unit
 
 ### Fixed
-- `DiffModel`.`placebo()` now checks control group size and returns warning when no. of control units is equal to 1, not allowing any placebo test
+- `DiffModel.placebo()` now checks control group size and returns warning when no. of control units is equal to 1, not allowing any placebo test
 
 ### Documentation
 - Some updates of documentation and README
@@ -113,32 +114,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [v2.5.1] - 2026-07-10
 
 ### Fixed
-- In `DiffData`.`create_treatment()` and `DiffData`.`create_data()`, pre-post designs with after-treatment period (follow-up) now work correctly
-- `DiffModel`.`plot()` now supports pre-post designs with after-treatment period
+- In `DiffData.create_treatment()` and `DiffData.create_data()`, pre-post designs with after-treatment period (follow-up) now work correctly
+- `DiffModel.plot()` now supports pre-post designs with after-treatment period
 - Some small stabilizations
 
 
 ## [v2.5.0] - 2026-07-03
 
 ### Added
-- Creating synthetic control units with `DiffData`.`add_synthetic()` and conducting a Synthetic DiD analysis
+- Creating synthetic control units with `DiffData.add_synthetic()` and conducting a Synthetic DiD analysis
 
 ### Changed
-- `didanalysis_helper`.`treatment_diagnostics()` now additionally checks unique number of analysis units and time points
-- `didanalysis_helper`.`data_diagnostics()` now additionally checks whether covariates are constant; `didanalysis`.`did_analysis()` and .`ddd_analysis()` automatically skip such variables from the model analysis
+- `didanalysis_helper.treatment_diagnostics()` now additionally checks unique number of analysis units and time points
+- `didanalysis_helper.data_diagnostics()` now additionally checks whether covariates are constant; `didanalysis.did_analysis()` and .`ddd_analysis()` automatically skip such variables from the model analysis
 - Update of dependencies to be compatible with `Python` 3.13 (still works with `Python` 3.11) while avoiding incompatibility conflict of `statsmodels` and `scipy`
 - Internal changes in some functions to be compatible with `Python` 3.13 (still works with `Python` 3.11)
 
 ### Fixed
-- `DiffData`.`add_own_counterfactual()` now works correctly in any case (also when no. of treatments > 1)
+- `DiffData.add_own_counterfactual()` now works correctly in any case (also when no. of treatments > 1)
 - Correct internal processing of treatment data in `DiffTreatment` and `DiffData` objects when treatments were added
-- Fixed missing treatment group definition in `DiffData`.`add_treatment()`
+- Fixed missing treatment group definition in `DiffData.add_treatment()`
 
 
 ## [v2.4.2] - 2026-06-28
 
 ### Fixed
-- `DiffData`.`add_own_counterfactual()` now works correctly in any case
+- `DiffData.add_own_counterfactual()` now works correctly in any case
 
 
 ## [v2.4.1] - 2026-05-22
@@ -305,7 +306,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Spillover treatment really really works now (only relevant in rare cases)
-- Fixed merging in `diddata`.`DiffData`.`add_covariates()` (only relevant in rare cases)
+- Fixed merging in `diddata.DiffData.add_covariates()` (only relevant in rare cases)
 - Dropping missing values consequently (only relevant in rare cases)
 
 
@@ -334,9 +335,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Ordinary Least Squares (OLS) and Maximum Likelihood (ML) estimation
-- Optional clustered standard errors in `didanalysis`.`did_analysis()`
-- New data diagnostics function `didtools`.`is_prepost()`
-- New data diagnostics function `didtools`.`is_multiple_treatment_period()`
+- Optional clustered standard errors in `didanalysis.did_analysis()`
+- New data diagnostics function `didtools.is_prepost()`
+- New data diagnostics function `didtools.is_multiple_treatment_period()`
 
 ### Changed
 - More efficient and modularized code in general
@@ -357,15 +358,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Notes and warnings related to treatment diagnostics independent of `verbose` parameter
 
 ### Fixed
-- Checking input parameters in `didanalysis`.`DiffModel`.`plot()`
+- Checking input parameters in `didanalysis.DiffModel.plot()`
 
 
 ## [v2.1.0] - 2025-11-20
 
 ### Added
 - Including treatment spillover effects in models
-- Optional plotting of confidence or prediction intervals in `didanalysis`.`DiffModel`.`plot()`
-- More plotting options in `didanalysis`.`DiffModel`.`plot_treatment_effects()`
+- Optional plotting of confidence or prediction intervals in `didanalysis.DiffModel.plot()`
+- More plotting options in `didanalysis.DiffModel.plot_treatment_effects()`
 - Optional progress messages for all functions with parameter `verbose`
 
 ### Changed
