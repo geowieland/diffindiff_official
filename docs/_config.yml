@@ -1,0 +1,17 @@
+
+title: "Difference-in-Differences Analyses with the diffindiff Python Package"
+description: "Methodological handbook for the diffindiff Python package"
+author: "Thomas Wieland"
+
+url: "https://geowieland.github.io"
+baseurl: "/diffindiff_official"
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+markdown: kramdown
+kramdown:
+  math_engine: mathjax
