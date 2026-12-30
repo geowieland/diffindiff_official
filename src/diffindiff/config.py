@@ -4,15 +4,15 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     1.0.32
-# Last update: 2026-12-05 09:16
+# Version:     1.0.33
+# Last update: 2026-12-30 20:53
 # Copyright (c) 2025-2026 Thomas Wieland
 #-----------------------------------------------------------------------
 
 # Basic config:
 
 PACKAGE_NAME = "diffindiff"
-PACKAGE_VERSION = "2.5.11"
+PACKAGE_VERSION = "2.5.12"
 
 VERBOSE = False
 

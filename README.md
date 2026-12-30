@@ -30,7 +30,7 @@ A case study that utilizes the `diffindiff` library (preprint) is available on [
 
 If you use this software, please cite:
 
-Wieland, T. (2027). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.11) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
+Wieland, T. (2027). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.12) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
 
 
 ## Installation
