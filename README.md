@@ -20,14 +20,17 @@ Thomas Wieland [ORCID](https://orcid.org/0000-0001-5168-9846) [EMail](mailto:geo
 - 💻 GitHub Repository: [diffindiff_official](https://github.com/geowieland/diffindiff_official)
 - 📄 DOI (Zenodo): [10.5281/zenodo.18656820](https://doi.org/10.5281/zenodo.18656820)
 
-A case study that utilizes the diffindiff library (preprint) is available on [arXiv](https://arxiv.org/abs/2605.21464).
+## Documentation
 
+- Methodological handbook: [GitHub Pages](https://geowieland.github.io/diffindiff_official/)
+
+A case study that utilizes the `diffindiff` library (preprint) is available on [arXiv](https://arxiv.org/abs/2605.21464).
 
 ## Citation
 
 If you use this software, please cite:
 
-Wieland, T. (2026). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.11) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
+Wieland, T. (2027). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.11) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
 
 
 ## Installation
@@ -54,7 +57,7 @@ pip install git+https://github.com/geowieland/diffindiff_official.git
   - Create a synthetic control unit 
 - **DiD analysis**: 
   - Perform standard DiD analysis with pre-post data
-  - Perform DiD analysis with two-way fixed effects models
+  - Perform DiD analysis with two-way fixed effects models, with optional demeaning (Within transformation)
   - Simultaneous and/or staggered adoption are supported
   - Single or multiple treatments are supported
   - Binary or continuous treatments are supported
@@ -64,10 +67,9 @@ pip install git+https://github.com/geowieland/diffindiff_official.git
     - Including covariates
     - Including after-treatment period
   - Perform Triple Difference (DDD) analysis
-  - Perform DiD analysis with demeaned data
   - Perform Synthetic DiD analysis
 - **Diagnosis tools and extensions of analyses**:
-  - Add own counterfactuals or create counterfactuals based on machine learning or OLS regression models
+  - Add own counterfactuals or create counterfactuals based on machine learning regression models
   - Bonferroni correction for treatment effects
   - Placebo test
   - Test for control conditions (automatically within analysis or stand-alone)
@@ -80,6 +82,8 @@ pip install git+https://github.com/geowieland/diffindiff_official.git
   - Plot model coefficients with confidence intervals
   - Plot individual or group-specific treatment effects with confidence intervals
   - Visualize the temporal evolution of staggered treatments
+
+See the [CHANGELOG](CHANGELOG.md) for a detailed overview of changes in each release.
 
 
 ## Examples
@@ -149,7 +153,7 @@ curfew_model_withgroups.plot_group_treatment_effects(
 # Plot of group-specific treatment effects
 ```
 
-See the /examples directory for usage examples of most of the included functions.
+For detailed examples, see the [examples/](https://github.com/geowieland/diffindiff_official/tree/main/src/diffindiff/examples) folder in the [public GitHub repository](https://github.com/geowieland/diffindiff_official).
 
 
 ## Literature
@@ -175,18 +179,4 @@ See the /examples directory for usage examples of most of the included functions
 
 ## AI Usage Statement
 
-This software was developed without the use of AI-generated code. The `GitHub Copilot Chat` in `Microsoft Visual Studio Code` using the `GPT-5 mini` model (by OpenAI) was used solely to assist in drafting and refining docstrings for documentation. The corresponding guidelines and constraints defined by the author are documented in `AGENTS-docstrings.md` in the [public GitHub repository](https://github.com/geowieland/diffindiff_official).
-
-
-## What's new (v2.5.11)
-
-- Extensions
-  - `didanalysis.DiffModel.treatment_effects()` and `didanalysis.DiffModel.plot_treatment_effects()`: Option for retransforming treatment coefficients when `log_outcome` = `True`
-- Bugfixes
-  - In `didanalysis.did_analysis()` and `didanalysis.ddd_analysis()`, columns which are expected to be numeric (`int` or `float`) are now strictly tested and converted to the corresponding data type
-  - `didanalysis.DiffModel.plot_treatment_effects()` with `pre_post_barplot` = `True` now plots results with after-treatment period correctly
-  - Adjustment of `didanalysis` and `didanalysis_helper` functions to ensure compatibility with future versions of `pandas` (due to the deprecation of the `inplace` keyword, e.g., in `rename`)
-  - Correct handling in the case of missing synthetic control unit in `diddata.DiffData.get_synthetic_control_weightings()` and `diddata.DiffData.get_synthetic_control_fitmetrics()` (Warning and returning `None`)
-- Other
-  - Added `examples` folder with commented `Python` scripts for both PyPi and GitHub distributions
-  - Extended automatic tests
+This software was developed without the use of AI-generated code. The `GitHub Copilot Chat` in `Microsoft Visual Studio Code` using the `GPT-5 mini` model (by OpenAI) was used solely to assist in drafting and refining docstrings for documentation. The corresponding guidelines and constraints defined by the author are documented in `AGENTS-docstrings.md` in the [public GitHub repository](https://github.com/geowieland/diffindiff_official). The text of the methodological handbook was written without the use of AI tools. `ChatGPT`, running with `GPT-6 Luna`, was used to construct the template for the default HTML layout.
