@@ -4,17 +4,19 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     1.2.8
-# Last update: 2026-12-05 09:16
-# Copyright (c) 2025-2026 Thomas Wieland
+# Version:     1.2.10
+# Last update: 2027-01-01 21:29
+# Copyright (c) 2025-2027 Thomas Wieland
 #-----------------------------------------------------------------------
+
+from copy import copy
+from datetime import datetime
 
 import pandas as pd
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
 from patsy.highlevel import dmatrices
 import numpy as np
-from datetime import datetime
 import diffindiff.didtools as tools
 import diffindiff.config as config
 
@@ -121,7 +123,7 @@ def demean_variables(
     ) -> tuple:
     
     """
-    Demean numeric variables by removing unit and/or time means.
+    Demean numeric variables by removing unit and/or time means (Within transformation).
 
     The function appends demeaned versions of the specified variables to a copy
     of `data`. Demeaning can be done by unit means, by time means, or by an
@@ -1191,10 +1193,13 @@ def ml_fit(
             return_type = "dataframe"
             )
 
+        glm_family = copy(family)
+        glm_family.link = link
+
         mle_model = sm.GLM(
             y, 
             X, 
-            family=family(link=link)
+            family=glm_family
             ).fit()
 
         mle_coef = mle_model.params
@@ -1213,6 +1218,7 @@ def ml_fit(
         print("OK")
         
     return [
+        mle_model,
         mle_coef,
         mle_coef_se,
         mle_coef_z,
@@ -1220,7 +1226,7 @@ def ml_fit(
         mle_coef_ci,
         mle_predictions
     ]
-    
+  
 def extract_model_results(
     fit_result,
     TG_col: list = None,

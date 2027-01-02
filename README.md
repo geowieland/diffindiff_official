@@ -30,7 +30,7 @@ A case study that utilizes the `diffindiff` library (preprint) is available on [
 
 If you use this software, please cite:
 
-Wieland, T. (2027). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.12) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
+Wieland, T. (2027). diffindiff: A Python library for convenient difference-in-differences analyses (Version 2.5.13) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.18656820
 
 
 ## Installation
@@ -179,4 +179,4 @@ For detailed examples, see the [examples/](https://github.com/geowieland/diffind
 
 ## AI Usage Statement
 
-This software was developed without the use of AI-generated code. The `GitHub Copilot Chat` in `Microsoft Visual Studio Code` using the `GPT-5 mini` model (by OpenAI) was used solely to assist in drafting and refining docstrings for documentation. The corresponding guidelines and constraints defined by the author are documented in `AGENTS-docstrings.md` in the [public GitHub repository](https://github.com/geowieland/diffindiff_official). The text of the methodological handbook was written without the use of AI tools. `ChatGPT`, running with `GPT-6 Luna`, was used to construct the template for the default HTML layout.
+This software was developed without the use of AI-generated code. The `GitHub Copilot Chat` in `Microsoft Visual Studio Code` using the `GPT-5 mini` model (by OpenAI) was used to assist in drafting and refining docstrings for documentation. The corresponding guidelines and constraints defined by the author are documented in `AGENTS-docstrings.md` in the [public GitHub repository](https://github.com/geowieland/diffindiff_official). The same agent using the `GPT-6 Luna` model (by OpenAI) was used for testing the functions, particularly to generate simulated test data. The text of the methodological handbook was written without the use of AI tools. `ChatGPT`, running with `GPT-6 Luna`, was used to construct the template for the default HTML layout.

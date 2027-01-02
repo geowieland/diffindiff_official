@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+
+## [v2.5.13] - 2027-01-02
+
+### Changed
+- Included deprecation warning for `diddata.create_counterfactual()`
+- Extending the automated test script to include verification of statistical results
+
+### Fixed
+- Fixed several serious potential runtime errors in the triple-difference estimation using `didanalysis.ddd_analysis()`
+- Fixed a potential runtime error in `didanalysis_helper.ml_fit()`
+
+
 ## [v2.5.12] - 2026-12-30
 
 ### Changed

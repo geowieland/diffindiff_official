@@ -4,9 +4,9 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.4.11
-# Last update: 2026-12-05 09:15
-# Copyright (c) 2024-2026 Thomas Wieland
+# Version:     2.4.12
+# Last update: 2027-01-01 20:58
+# Copyright (c) 2024-2027 Thomas Wieland
 #-----------------------------------------------------------------------
 
 
@@ -3376,6 +3376,14 @@ def ddd_analysis(
     ... )
     """
 
+    if covariates is None:        
+        covariates = []
+
+    FE_unit_vars = []
+    dummy_unit_original = []    
+    FE_time_vars = []
+    dummy_time_original = []
+
     tools.check_columns(
         df = data,
         columns = [
@@ -3400,11 +3408,11 @@ def ddd_analysis(
     BG_x_TT_col = f"{BG_col}{config.DELIMITER_INTERACT}{TT_col}"
     TG_x_BG_x_TT_col = f"{TG_col}{config.DELIMITER_INTERACT}{BG_col}{config.DELIMITER_INTERACT}{TT_col}"
     
-    data[TG_x_BG_col] = data[TG_col].astype(str) + config.DELIMITER_INTERACT + data[BG_col].astype(str)
-    data[TG_x_TT_col] = data[TG_col].astype(str) + config.DELIMITER_INTERACT + data[TT_col].astype(str)
-    data[BG_x_TT_col] = data[BG_col].astype(str) + config.DELIMITER_INTERACT + data[TT_col].astype(str)
-    data[TG_x_BG_x_TT_col] = data[TG_col].astype(str) + config.DELIMITER_INTERACT + data[BG_col].astype(str) + config.DELIMITER_INTERACT + data[TT_col].astype(str)
-    
+    data[TG_x_BG_col] = data[TG_col] * data[BG_col]
+    data[TG_x_TT_col] = data[TG_col] * data[TT_col]
+    data[BG_x_TT_col] = data[BG_col] * data[TT_col]
+    data[TG_x_BG_x_TT_col] = data[TG_col] * data[BG_col] * data[TT_col]
+
     cols_relevant = [
         unit_col,
         time_col,

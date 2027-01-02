@@ -4,12 +4,13 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.3.7
-# Last update: 2026-12-04 09:27
-# Copyright (c) 2024-2026 Thomas Wieland
+# Version:     2.3.9
+# Last update: 2027-01-01 22:08
+# Copyright (c) 2024-2027 Thomas Wieland
 #-----------------------------------------------------------------------
 
 
+import warnings
 import pandas as pd
 import numpy as np
 from scipy.optimize import minimize
@@ -2213,7 +2214,7 @@ class DiffData:
         FE_time : bool, optional
             Include time fixed effects.
         demean : bool, optional
-            If True, demean outcome and covariates before estimation.
+            If True, demean outcome and covariates before estimation (Within transformation).
         cluster_SE_by : str, optional
             Column name for clustering standard errors.
         intercept : bool, optional
@@ -2832,6 +2833,12 @@ def create_counterfactual(
     ...     cf_for_unit='counterfac'
     ...     )
     """
+
+    warnings.warn(
+        "create_counterfactual() is deprecated and will be replaced in a future version.",
+        DeprecationWarning,
+        stacklevel=2
+    )
     
     if not isinstance(y, str):
         if isinstance(y, list):

@@ -4,9 +4,9 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     1.0.0
-# Last update: 2026-10-17 15:01
-# Copyright (c) 2026 Thomas Wieland
+# Version:     1.1.1
+# Last update: 2027-01-02 11:02
+# Copyright (c) 2026-2027 Thomas Wieland
 #-----------------------------------------------------------------------
 
 
@@ -25,7 +25,8 @@ def test_import_diffindiff():
 
 def test_prepost_analysis():
 
-    from diffindiff.diddata import create_groups, create_treatment, merge_data, create_data
+    from diffindiff.diddata import create_groups, create_treatment, merge_data, create_data, DiffGroups, DiffTreatment, DiffData
+    from diffindiff.didanalysis import DiffModel
    
     curfew_DE = pd.read_csv(
         Path(__file__).parent / "data" / "curfew_DE.csv",
@@ -45,6 +46,7 @@ def test_prepost_analysis():
     # "Bundesland" (=federal state): 9 = Bavaria, 10 = Saarland, 14 = Saxony
 
     assert curfew_groups is not None
+    assert isinstance(curfew_groups, DiffGroups)
 
     curfew_groups.summary()
     # Groups summary
@@ -59,6 +61,7 @@ def test_prepost_analysis():
     # Curfew from March 21, 2020, to May, 5, 2020
 
     assert curfew_treatment_prepost is not None
+    assert isinstance(curfew_treatment_prepost, DiffTreatment)
 
     curfew_treatment_prepost.summary()
     # Treatment summary
@@ -73,6 +76,7 @@ def test_prepost_analysis():
         )
 
     assert curfew_data_prepost_merge is not None
+    assert isinstance(curfew_data_prepost_merge, DiffData)
 
     curfew_data_prepost_merge.summary()
     # Summary of created data
@@ -96,6 +100,7 @@ def test_prepost_analysis():
     # treatment time at once
 
     assert curfew_data_prepost is not None
+    assert isinstance(curfew_data_prepost, DiffData)
 
     curfew_data_prepost.summary()
     # Summary of created data
@@ -104,9 +109,14 @@ def test_prepost_analysis():
     # Model analysis of created data
 
     assert curfew_model_prepost is not None
+    assert isinstance(curfew_model_prepost, DiffModel)
 
-    print(curfew_model_prepost.treatment_effects())
+    curfew_model_prepost_treatment_effects = curfew_model_prepost.treatment_effects()
+    print(curfew_model_prepost_treatment_effects)
     # Show treatment effects
+
+    assert round(curfew_model_prepost_treatment_effects["Estimate"][0], 3) == 79.839
+    # Average treatment effect (DiD estimate)
 
     print(curfew_model_prepost.fixed_effects())
     # Show fixed effects (not included in model)
@@ -159,9 +169,65 @@ def test_prepost_analysis():
         )
     # plot effects
 
+
+def test_prepost_followup_plot_uses_equal_spacing(monkeypatch):
+
+    import matplotlib.pyplot as plt
+    from diffindiff.diddata import create_data
+
+    units = ["T1", "T2", "T3", "C1", "C2", "C3"]
+    dates = pd.to_datetime(["2020-01-01", "2020-02-01", "2020-03-01"])
+
+    outcome_data = pd.DataFrame([
+        {
+            "unit": unit,
+            "time": date,
+            "outcome": i + j * 2 + (3 if unit.startswith("T") and j == 1 else 0),
+        }
+        for i, unit in enumerate(units)
+        for j, date in enumerate(dates)
+    ])
+
+    data = create_data(
+        outcome_data=outcome_data,
+        unit_id_col="unit",
+        time_col="time",
+        outcome_col="outcome",
+        treatment_group=units[:3],
+        control_group=units[3:],
+        study_period=["2020-01-01", "2020-03-01"],
+        treatment_period=["2020-02-01", "2020-02-01"],
+        freq="MS",
+        pre_post=True,
+        after_treatment_period=True,
+    )
+
+    model = data.analysis()
+    
+    monkeypatch.setattr(plt, "show", lambda: None)
+    figures_before = set(plt.get_fignums())
+
+    try:
+        model.plot(plot_legend=False, plot_grid=False)
+        figure_number = (set(plt.get_fignums()) - figures_before).pop()
+        ax = plt.figure(figure_number).axes[0]
+
+        assert [line.get_xdata().tolist() for line in ax.lines] == [
+            [0, 1, 2],
+            [0, 1, 2],
+        ]
+        assert [tick.get_text() for tick in ax.get_xticklabels()] == [
+            "Pre",
+            "Post",
+            "Follow-up",
+        ]
+    finally:
+        plt.close("all")
+
 def test_multiperiod_paneldata_analysis():
 
-    from diffindiff.diddata import create_data
+    from diffindiff.diddata import create_data, DiffData
+    from diffindiff.didanalysis import DiffModel
        
     curfew_DE = pd.read_csv(
         Path(__file__).parent / "data" / "curfew_DE.csv",
@@ -189,6 +255,7 @@ def test_multiperiod_paneldata_analysis():
     # Treatment curfew in three federal states: Bavaria (9), Saarland (10) and Saxony (14)
    
     assert curfew_data is not None
+    assert isinstance(curfew_data, DiffData)
 
     curfew_data.summary()
     # Summary of created treatment data
@@ -197,9 +264,17 @@ def test_multiperiod_paneldata_analysis():
     # Model analysis of created data
 
     assert curfew_model is not None
+    assert isinstance(curfew_model, DiffModel)
 
     curfew_model.summary()
     # Model summary
+
+    curfew_model_treatment_effects = curfew_model.treatment_effects()
+    print(curfew_model_treatment_effects)
+    # Show treatment effects
+
+    assert round(curfew_model_treatment_effects["Estimate"][0], 3) == 63.629
+    # Average treatment effect (DiD estimate)
 
     curfew_model.plot(
         y_label="Cumulative infections per 100,000",
@@ -220,6 +295,7 @@ def test_multiperiod_paneldata_analysis():
     # Placebo test with default parameters
 
     assert curfew_placebo is not None
+    assert isinstance(curfew_placebo, DiffModel)
 
     curfew_placebo.summary()
     # Summary of placebo test
@@ -237,6 +313,7 @@ def test_multiperiod_paneldata_analysis():
     # data is demeaned
 
     assert curfew_model_FE is not None
+    assert isinstance(curfew_model_FE, DiffModel)
 
     curfew_model_FE_summary = curfew_model_FE.summary()
     # Model summary
@@ -254,4 +331,4 @@ def test_multiperiod_paneldata_analysis():
     # Plot of treatment and control group
 
     fixed_effects = curfew_model_FE.fixed_effects()
-    # Fixed effects of CHBW_data_model_FE
+    # Fixed effects of curfew_model_FE

@@ -4,9 +4,9 @@
 # Author:      Thomas Wieland 
 #              ORCID: 0000-0001-5168-9846
 #              mail: geowieland@googlemail.com              
-# Version:     2.2.3
-# Last update: 2026-12-05 09:19
-# Copyright (c) 2025-2026 Thomas Wieland
+# Version:     2.2.4
+# Last update: 2027-01-02 11:01
+# Copyright (c) 2025-2027 Thomas Wieland
 #-----------------------------------------------------------------------
 
 
@@ -96,8 +96,12 @@ curfew_data_prepost.summary()
 curfew_model_prepost=curfew_data_prepost.analysis(verbose=True)
 # Model analysis of created data
 
-print(curfew_model_prepost.treatment_effects())
+curfew_model_prepost_treatment_effects = curfew_model_prepost.treatment_effects()
+print(curfew_model_prepost_treatment_effects)
 # Show treatment effects
+
+print(curfew_model_prepost_treatment_effects["Estimate"][0])
+# Average treatment effect (DiD estimate)
 
 print(curfew_model_prepost.fixed_effects())
 # Show fixed effects (not included in model)
@@ -176,6 +180,13 @@ curfew_data_prepost_AT.summary()
 
 curfew_model_prepost_AT=curfew_data_prepost_AT.analysis(verbose=True)
 # Model analysis of created data
+
+curfew_model_prepost_AT_treatment_effects = curfew_model_prepost_AT.treatment_effects()
+print(curfew_model_prepost_AT_treatment_effects)
+# Show treatment effects
+
+print(curfew_model_prepost_AT_treatment_effects["Estimate"][0])
+# Average treatment effect (DiD estimate)
 
 curfew_model_prepost_AT.summary()
 # Model summary
@@ -263,6 +274,13 @@ curfew_model=curfew_data.analysis(verbose=True)
 
 curfew_model.summary()
 # Model summary
+
+curfew_model_treatment_effects = curfew_model.treatment_effects()
+print(curfew_model_treatment_effects)
+# Show treatment effects
+
+print(curfew_model_treatment_effects["Estimate"][0])
+# Average treatment effect (DiD estimate)
 
 curfew_model.plot(
     y_label="Cumulative infections per 100,000",
